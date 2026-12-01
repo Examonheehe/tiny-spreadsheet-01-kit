@@ -1,0 +1,27 @@
+name: Unpack kit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/unpack-kit.yml"
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and unpack the official kit
+        run: |
+          curl -sSL "https://make.fun/c/tiny-spreadsheet-01-run-20261201/kit" -o /tmp/kit.tar.gz
+          tar xzf /tmp/kit.tar.gz -C /tmp
+          rm -f kit.tar.gz
+          cp -r /tmp/tiny-spreadsheet-01-run-20261201-kit/. .
+          rm -rf /tmp/tiny-spreadsheet-01-run-20261201-kit
+      - name: Commit the unpacked kit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Unpack official make.fun kit"
+          git push
